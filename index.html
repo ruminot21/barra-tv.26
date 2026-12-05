@@ -123,12 +123,50 @@ animation:shine 5s infinite;
 </div>
 
 <div class="ticker-container">
-  <div class="ticker">
-    🎵 La Pica de Rosita • Desayunos 5:30 AM a 12:30 PM • Colaciones hasta las 14:30 • ¡Te esperamos!
-  </div>
+  <div class="ticker" id="ticker">Cargando mensaje…</div>
 </div>
 
 <script>
+
+// MENSAJE EDITABLE DESDE GITHUB: modifica solamente el archivo mensaje.txt
+const TICKER_MESSAGE_URL = "https://raw.githubusercontent.com/ruminot21/barra-tv.26/main/mensaje.txt";
+const tickerTextElement = document.getElementById("ticker");
+let lastTickerMessage = "";
+
+async function loadTickerMessage() {
+  if (!tickerTextElement) return;
+
+  try {
+    const response = await fetch(TICKER_MESSAGE_URL + "?v=" + Date.now(), {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("No se pudo leer mensaje.txt (" + response.status + ")");
+    }
+
+    const message = (await response.text()).trim();
+    if (!message) return;
+
+    if (message !== lastTickerMessage) {
+      tickerTextElement.textContent = message;
+      lastTickerMessage = message;
+
+      // Reinicia el desplazamiento para que el mensaje nuevo entre desde la derecha.
+      tickerTextElement.style.animation = "none";
+      void tickerTextElement.offsetWidth;
+      tickerTextElement.style.animation = "";
+    }
+  } catch (error) {
+    // Si GitHub no está disponible momentáneamente, conserva el último mensaje visible.
+    console.warn("CuraTV: no se pudo actualizar el mensaje de la barra.", error);
+  }
+}
+
+loadTickerMessage();
+setInterval(loadTickerMessage, 15000);
+
+
 function updateClock(){
   const now = new Date();
   document.getElementById("time").innerText =
